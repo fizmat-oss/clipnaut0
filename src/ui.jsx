@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { fmt, tone } from './api.js';
 
 // Counts up to the number inside a label like "3.5K" or "+6".
-function CountUp({ value }) {
+export function CountUp({ value }) {
   const m = /^([+-]?)(\d+(?:\.\d+)?)(\D*)$/.exec(String(value));
   const [k, setK] = useState(0);
   useEffect(() => {

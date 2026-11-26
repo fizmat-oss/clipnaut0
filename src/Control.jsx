@@ -37,6 +37,7 @@ export default function Control() {
           <Light ok={d.youtube > 0} label="YouTube" detail={`${d.youtube} channel${d.youtube === 1 ? '' : 's'}`} />
           {d.seen.length ? d.seen.map((s) => <Light key={s.account} ok={d.now - s.at < 240000 && !s.old} label={`Chrome ${s.account}`} detail={s.old ? 'old extension: reload it' : `answered ${ago(d.now - s.at)}`} />) : <Light ok={false} label="Chrome extension" detail="not seen since Clipnaut started" />}
           <Light ok={d.disk > 5e9} label="Disk" detail={`${(d.disk / 1e9).toFixed(0)} GB free`} />
+          {d.tools && <Light ok={d.tools.ffmpeg && d.tools.ytdlp} label="FFmpeg, yt-dlp" detail={d.tools.ffmpeg && d.tools.ytdlp ? 'installed' : `missing: ${[!d.tools.ffmpeg && 'FFmpeg', !d.tools.ytdlp && 'yt-dlp'].filter(Boolean).join(', ')}`} />}
           <Light ok={d.awake || null} label="Keep PC awake" detail={d.awake ? 'on' : 'off (Settings)'} />
         </ul>
         <div>

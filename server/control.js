@@ -5,10 +5,12 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { getSettings } from './settings.js';
+import { run } from './ffmpeg.js';
 import * as autopost from './autopost.js';
 import * as shorts from './shorts.js';
 import * as voices from './voices.js';
 import * as remote from './remote.js';
+import * as results from './results.js';
 import { DATA } from './paths.js';
 
 const fail = (message, status = 400) => Object.assign(new Error(message), { status });
@@ -17,8 +19,10 @@ export const GB = 1e9;
 const plain = (n) => String(n || '').replace(/^@/, '').toLowerCase();
 
 // Everything that needs the user, worst first. Pure, so it can be tested.
-export function problems({ posts, automations, seen, disk, voice, started = 0, now = Date.now() }) {
+export function problems({ posts, automations, seen, disk, voice, tools, started = 0, now = Date.now() }) {
   const out = [], add = (id, level, text, link) => out.push({ id, level, text, link });
+  if (tools && !tools.ffmpeg) add('tool-ffmpeg', 'bad', 'FFmpeg is not installed, so no video can be made. In PowerShell run: winget install Gyan.FFmpeg, then restart Clipnaut.', null);
+  if (tools && !tools.ytdlp) add('tool-ytdlp', 'bad', 'yt-dlp is not installed: links, clips from YouTube and TikTok numbers need it. In PowerShell run: winget install yt-dlp.yt-dlp, then restart Clipnaut.', null);
   for (const p of posts.filter((x) => x.status === 'error')) add(`post-${p.id}`, 'bad', `"${p.title || p.name}": ${Object.values(p.errors || {})[0] || p.error}`, '#/autopost');
   for (const a of automations.filter((x) => x.on && x.error)) add(`auto-${a.id}-${a.error}`, 'bad', `Automation "${a.name}": ${a.error}`, '#/autopost');
   // Accounts whose posts the extension must send within a day.
@@ -42,16 +46,20 @@ export async function status() {
   const posts = autopost.posts(), automations = autopost.list().automations, now = Date.now(), seen = autopost.seen(), disk = free();
   const voice = await voices.status().catch(() => ({ running: false }));
   const job = shorts.list().find((j) => !['done', 'error'].includes(j.status));
-  const s = getSettings();
+  const s = getSettings(), tools = await checkTools();
   return {
-    now, disk, voice: voice.running, job: job && { name: job.name, step: job.step, progress: job.progress }, seen,
+    now, disk, voice: voice.running, job: job && { name: job.name, step: job.step, progress: job.progress }, seen, tools,
     ai: !!(s.openaiApiKey || s.anthropicApiKey), youtube: s.youtubeAccounts.length, awake: s.keepAwake === 'on', autostart: fs.existsSync(STARTUP) || fs.existsSync(OLD_STARTUP), alerts: s.alerts !== 'off',
-    problems: problems({ posts, automations, seen, disk, voice, started: G.started, now }),
+    problems: problems({ posts, automations, seen, disk, voice, tools, started: G.started, now }),
     automations: automations.map((a) => ({ id: a.id, name: a.name, on: a.on, step: a.run ? `${a.run.title}: ${a.step || 'finishing'}` : '', next: a.on ? autopost.slots(a, now, 8)[0] || null : null })),
     next: posts.filter((p) => ['scheduled', 'handoff'].includes(p.status)).sort((a, b) => a.at - b.at).slice(0, 6).map((p) => ({ id: p.id, title: p.title, at: p.at, yt: p.yt.length, tiktok: [...Object.keys(p.tt || {}).map(() => 'Zernio'), ...(p.ext || [])], status: p.status })),
     today: posts.filter((p) => p.postedAt && new Date(p.postedAt).toDateString() === new Date(now).toDateString()).length,
   };
 }
+
+// FFmpeg and yt-dlp, checked once: a program installed later is only found after Clipnaut restarts anyway.
+const checkTools = () => (G.tools ??= Promise.all([['ffmpeg', '-version'], ['yt-dlp', '--version']].map(([c, a]) => run(c, [a]).then(() => true, () => false)))
+  .then(([ffmpeg, ytdlp]) => (G.found = { ffmpeg, ytdlp })));
 
 // ---------- Windows alerts ----------
 const TOAST = `[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null
@@ -77,7 +85,7 @@ export function applyAwake() {
   if (on && !G.awake) { G.awake = ps(AWAKE); G.awake.on('exit', () => { G.awake = null; }); } else if (!on && G.awake) { G.awake.kill(); G.awake = null; }
 }
 const STARTUP_DIR = path.join(process.env.APPDATA || os.homedir(), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup');
-const STARTUP = path.join(STARTUP_DIR, 'Clipnaut.cmd'), OLD_STARTUP = path.join(STARTUP_DIR, 'Clipnaut.cmd'); // the old name, from before
+const STARTUP = path.join(STARTUP_DIR, 'Clipnaut.cmd'), OLD_STARTUP = path.join(STARTUP_DIR, 'GrowthLab.cmd'); // the name before Clipnaut
 export function autostart(on) {
   if (process.platform !== 'win32') throw fail('This works on Windows only.');
   fs.rmSync(OLD_STARTUP, { force: true });
@@ -107,9 +115,11 @@ export function cleanPosted() {
 // "How is the work going", as a Telegram message.
 export async function summary() {
   const d = await status(), bad = d.problems.filter((p) => p.level === 'bad'), when = (t) => new Date(t).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+  const day = results.recap(autopost.posts(), shorts.list(), d.now);
   return [
     `📊 Clipnaut, ${when(d.now)}`,
     bad.length ? `⚠️ ${bad.length} thing${bad.length > 1 ? 's' : ''} to fix:\n${bad.map((p) => `• ${p.text}`).join('\n')}` : '✅ Everything is running.',
+    `📈 Last 24 hours: +${day.views} views, ${day.posted.length} posted${day.streak > 1 ? `, 🔥 ${day.streak} days in a row` : ''}`,
     `Posted today: ${d.today}`,
     d.next.length ? `Next posts:\n${d.next.slice(0, 4).map((p) => `• ${when(p.at)} ${p.title} (${[p.yt && 'YouTube', ...p.tiktok].filter(Boolean).join(', ')})`).join('\n')}` : 'Nothing scheduled.',
     d.automations.length ? `Automations:\n${d.automations.map((a) => `• ${a.name}: ${!a.on ? 'off' : a.step || (a.next ? `next free time ${when(a.next)}` : 'waiting')}`).join('\n')}` : '',
@@ -120,7 +130,7 @@ export async function summary() {
 remote.setStatus(summary);
 
 export function tick() {
-  const list = problems({ posts: autopost.posts(), automations: autopost.automations(), seen: autopost.seen(), disk: free(), voice: null, started: G.started });
+  const list = problems({ posts: autopost.posts(), automations: autopost.automations(), seen: autopost.seen(), disk: free(), voice: null, tools: G.found, started: G.started });
   const bad = list.filter((p) => p.level === 'bad'), fresh = bad.filter((p) => !G.told.has(p.id));
   for (const id of G.told) if (!bad.some((p) => p.id === id)) G.told.delete(id); // solved: may be told again later
   for (const p of fresh) G.told.add(p.id);
@@ -137,4 +147,5 @@ if (!process.env.NODE_TEST_CONTEXT) {
   clearInterval(G.timer);
   G.timer = setInterval(() => { try { tick(); } catch (e) { console.error('Control:', e.message); } }, 60000);
   applyAwake();
+  checkTools();
 }

@@ -19,6 +19,7 @@ import { outliers, resolveChannelId } from './youtube.js';
 import { uploadVideo, setThumbnailBytes } from './youtubeAuth.js';
 import * as shorts from './shorts.js';
 import * as studio from './studio.js';
+import * as radar from './radar.js';
 import * as guard from './guard.js';
 import * as results from './results.js';
 import * as tiktok from './tiktok.js';
@@ -323,6 +324,14 @@ export function saveAutomation(b) {
 }
 export const removeAutomation = (id) => save(AUTOS, automations().filter((a) => a.id !== id));
 const patchAuto = (id, patch) => save(AUTOS, automations().map((a) => (a.id === id ? { ...a, ...patch } : a)));
+// An idea from the trend radar: next in line for an automation that makes AI videos.
+export function addIdea({ id, idea }) {
+  const a = automations().find((x) => x.id === id), topic = oneLine(idea, 200);
+  if (!a || a.source !== 'ai') throw fail('Choose an automation that makes AI videos.');
+  if (!topic) throw fail('Write an idea first.');
+  if (![...(a.ideas || []), ...(a.doneIdeas || [])].some((x) => x.toLowerCase() === topic.toLowerCase())) patchAuto(id, { ideas: [topic, ...(a.ideas || [])].slice(0, 100) });
+  return { ok: true };
+}
 
 export const pickClips = (a, job) => job.clips.map((c, i) => ({ ...c, i })).filter((c) => c.version && c.score >= a.minScore).sort((x, y) => y.score - x.score).slice(0, a.max);
 
@@ -389,7 +398,10 @@ async function startAi(a) {
   const winners = results.winners(posts(), a.id);
   let list = a.ideas || [];
   if (!list.length) {
-    list = await studio.ideas(a.niche[(a.doneIdeas || []).length % a.niche.length], a.doneIdeas || [], winners);
+    const niche = a.niche[(a.doneIdeas || []).length % a.niche.length], done = new Set((a.doneIdeas || []).map((x) => x.toLowerCase()));
+    // What people read about today comes first: a timely video is found more. Without trends, the AI's own ideas.
+    list = await radar.ideas(niche).then((r) => r.ideas.map((x) => x.topic).filter((x) => !done.has(x.toLowerCase())), () => []);
+    if (!list.length) list = await studio.ideas(niche, a.doneIdeas || [], winners);
     if (!list.length) throw fail('The AI found no new ideas. Add some to the automation, or change the niche.');
   }
   const [topic, ...rest] = list, { under: second, style, fx, ...m } = a.make;

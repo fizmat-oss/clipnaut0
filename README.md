@@ -23,10 +23,13 @@
 | ✂️ **Viral clips** | Upload a long video or paste a YouTube, Twitch or Kick link. Clipnaut listens to it, finds the strongest moments and cuts vertical clips with word-by-word subtitles. |
 | 🤖 **Posts by itself** | Automations make new videos every day and post them to YouTube and TikTok at your times, on the days you pick. AI writes every title, description, tag, caption and thumbnail. |
 | 🛡️ **Quality guard** | Before anything posts by itself, Clipnaut checks it: copies of earlier posts, silent or black videos, words you blocked, unchecked facts. Anything suspicious waits for you. |
-| 📊 **Results that teach** | Views, likes and comments of every post, per channel, with charts. The AI learns from your best videos and tells you what to change. |
+| 📊 **Results that teach** | Views, likes and comments of every post, per channel, with charts. Home shows the views you won in the last 24 hours, your posting streak, your next goal and plain tips from your numbers. The AI learns from your best videos. |
+| 📡 **Trend radar** | What people read about today (Wikipedia's trending pages, the news, this day in history), picked for your niche by the AI as video ideas. AI automations use them first, so your videos come out while a topic is hot. |
 | 📱 **Phone app** | Open Clipnaut from anywhere through a private, locked link and add it to your home screen. A Telegram bot tells you what was posted and what needs you. |
 | 🎨 **Your style** | Subtitle fonts, colors and animations, split-screen "satisfying" videos, banners, music, progress bar, pause cutting, zooms. Save it all as a *look* and reuse it. |
 | 🔎 **Growth tools** | Outliers, keyword research, channel analyzer, video optimizer, title scorer, AI writer, AI thumbnails, voice cloning and an AI coach. |
+
+**New in 1.1:** the trend radar, the *last 24 hours* card with streaks, goals and tips on Home, FFmpeg and yt-dlp checks for a first start, and a sturdier server: the API now runs in its own process, so reloading the interface can never stop the posting.
 
 ## 📸 Screenshots
 
@@ -159,8 +162,17 @@ From then on the bot sends you: the phone link (and the new one when it changes)
 
 ## 📖 How to use every feature
 
-### 🏠 Home: the control room
-A traffic light for everything: VoiceStudio, AI, YouTube, each TikTok Chrome, disk space. Below it: what posts next, what each automation is doing, and a list of anything that needs you, with a link to fix it. When something breaks while Clipnaut is open, Windows shows an alert (and Telegram, if connected).
+### 🏠 Home: the last 24 hours and the control room
+On top, once something is posted: the views you won in the last 24 hours (and how that compares with the day before), the video that won most, how many days in a row you posted, your next views goal, and tips from your own numbers, for example *"AI videos get 30× more views than clips"* or *"Posts around 18:00 do best"*. Press **Make one like it** next to your best video to start a new one about it.
+
+Below it, the control room: a traffic light for everything (VoiceStudio, AI, YouTube, each TikTok Chrome, disk space, FFmpeg and yt-dlp), what posts next, what each automation is doing, and a list of anything that needs you, with a link to fix it. When something breaks while Clipnaut is open, Windows shows an alert (and Telegram, if connected).
+
+### 📡 Trend radar
+1. Open **Trend radar** and write your niche (for example *space facts*). The first time it uses the niche of your automation.
+2. Clipnaut reads what people read about on Wikipedia right now (the most read pages of the last days, the news, and what happened on this day in history) and the AI picks what fits your niche. Each idea says why it is hot.
+3. Press **Make the video** to open it in the AI video studio, or **Add to automation** to make it the next video of an automation that makes AI videos.
+
+The ideas are made once a day. Automations that make AI videos take today's ideas first by themselves, and their own ideas when nothing about the niche is trending.
 
 ### 🎬 AI video studio
 1. Write a **topic** (for example *Why it rains diamonds on Neptune*). Stuck? Press **Ideas about this** and pick one, or **Make all** of them.
@@ -271,7 +283,7 @@ Everything stays on your PC, in `%USERPROFILE%\.clipnaut` (keys in `settings.jso
 
 ## 🏗️ How it works
 
-- **Frontend:** React + Vite (`src/`). **Backend:** Node.js, served by the same Vite server (`server/api.js`), on `http://localhost:5173`.
+- **Frontend:** React + Vite (`src/`). **Backend:** Node.js (`server/api.js`). `server/main.js` runs both on `http://localhost:5173`: the API in its own process, with Vite serving the interface next to it.
 - **Video:** FFmpeg for cutting, subtitles (ASS), effects, music mixing; yt-dlp for downloading links.
 - **Speech:** VoiceStudio's local Whisper (word timings) and its voices. Clip picking, layouts and facecam detection are ported from [PeakCut](https://github.com/haziqahmedqasmi/PeakCut).
 - **Posting:** YouTube Data API (resumable uploads), the Chrome extension (`extension/`) or Zernio for TikTok.
@@ -288,7 +300,7 @@ clipnaut/
 └─ start.cmd    starts Clipnaut on Windows
 ```
 
-**Develop:** `npm run dev` starts it, `npm test` runs the tests (Node's built-in test runner), `npm run build` builds the phone version into `dist/`.
+**Develop:** `npm run dev` starts it (set the `PORT` environment variable for a second copy on another port, and `CLIPNAUT_HOME` for its own data; Google sign-in only works on 5173), `npm test` runs the tests (Node's built-in test runner; FFmpeg must be installed), `npm run build` builds the phone version into `dist/`. Needs Node.js 22 or newer.
 
 ## 🙏 Credits
 

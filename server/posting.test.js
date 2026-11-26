@@ -80,6 +80,16 @@ test('AI automations keep their own ideas, one per line', () => {
   assert.throws(() => ap.saveAutomation({ times: ['10:00'], yt: ['A'], source: 'ai' }), /niche/);
 });
 
+test('ideas from the trend radar go first in line, once, and only to AI automations', () => {
+  const a = ap.saveAutomation({ times: ['10:00'], yt: ['A'], source: 'ai', niche: 'space', ideas: 'old' });
+  ap.addIdea({ id: a.id, idea: ' Mars 2 crash ' });
+  ap.addIdea({ id: a.id, idea: 'mars 2 CRASH' });
+  assert.deepEqual(ap.automations().find((x) => x.id === a.id).ideas, ['Mars 2 crash', 'old']);
+  const clips = ap.saveAutomation({ times: ['10:00'], yt: ['A'] });
+  assert.throws(() => ap.addIdea({ id: clips.id, idea: 'x' }), /AI videos/);
+  assert.throws(() => ap.addIdea({ id: a.id, idea: '  ' }), /idea/);
+});
+
 test('TikTok matching: by words, else by time, never an older video', () => {
   const at = 1e12, v = [{ id: 'old', caption: 'the slowest spaceship ever built', at: at - 9e7 }, { id: 'new', caption: 'video', at: at + 60000 }, { id: 'w', caption: 'the slowest spaceship ever built wow', at: at + 9e5 }];
   assert.equal(results.matchTikTok({ caption: 'The slowest spaceship ever built' }, at, v).id, 'w');

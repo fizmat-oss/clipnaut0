@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Scissors, ImagePlus, Upload, Telescope, Clapperboard, CalendarClock } from 'lucide-react';
+import { Scissors, Radar, Upload, Telescope, Clapperboard, CalendarClock, Flame, Send, Trophy, Lightbulb } from 'lucide-react';
 import { api, fmt } from '../api.js';
-import { Stat } from '../ui.jsx';
+import { Stat, CountUp } from '../ui.jsx';
 import Control from '../Control.jsx';
 
-const ACTIONS = [['studio', 'Make an AI video', 'Original, from just a topic', Clapperboard], ['shorts', 'Make Shorts', 'Cut a long video into clips', Scissors], ['upload', 'Post a video', 'YouTube and TikTok', Upload], ['thumbnails', 'Make a thumbnail', 'AI images in seconds', ImagePlus],
+const ACTIONS = [['studio', 'Make an AI video', 'Original, from just a topic', Clapperboard], ['shorts', 'Make Shorts', 'Cut a long video into clips', Scissors], ['upload', 'Post a video', 'YouTube and TikTok', Upload], ['trends', 'Trending ideas', 'What people read about today', Radar],
   ['research', 'Find ideas', 'Breakout videos and keywords', Telescope], ['autopost', 'Automate it', 'Videos made and posted daily', CalendarClock]];
 
 function useLoad(url) {
@@ -24,6 +24,33 @@ function Numbers({ title, s, stats, more }) {
   );
 }
 
+// The last day at a glance: views won, what went out, the streak, the next goal and tips from the numbers.
+function Recap() {
+  const [d, setD] = useState(null);
+  useEffect(() => { api('/api/recap').then(setD, () => {}); }, []); // the control room reports a server that is down
+  if (!d || (!d.posts && !d.total)) return null; // nothing posted yet
+  const change = d.before ? Math.round((100 * (d.views - d.before)) / d.before) : null;
+  return (
+    <section className="recap" aria-label="Last 24 hours">
+      <div className="recap-big">
+        <span className="recap-num"><CountUp value={`+${fmt(d.views)}`} /></span>
+        <span>views in the last 24 hours</span>
+        {change !== null && <span className={`recap-change ${change >= 0 ? 'up' : 'down'}`}>{change >= 0 ? '▲' : '▼'} {Math.abs(change)}% compared with the day before</span>}
+      </div>
+      <ul className="recap-facts">
+        <li><Flame size={16} aria-hidden="true" /><span><strong>{d.streak}</strong> day{d.streak === 1 ? '' : 's'} in a row with a post</span></li>
+        <li><Send size={16} aria-hidden="true" /><span><strong>{d.posted.length}</strong> posted{d.made > 0 && <> and <strong>{d.made}</strong> made</>} in the last 24 hours</span></li>
+        {d.best && <li><Trophy size={16} aria-hidden="true" /><span>Most new views: <a href={d.best.url} target="_blank" rel="noreferrer">{d.best.title}</a> (+{fmt(d.best.views)})</span></li>}
+      </ul>
+      <div className="recap-goal">
+        <div className="job-head"><span>Next goal: <strong>{fmt(d.goal)} views</strong></span><span className="muted">{fmt(d.total)} of {fmt(d.goal)} · {d.progress}%</span></div>
+        <div className="bar-track" role="progressbar" aria-label="Views towards the next goal" aria-valuenow={d.progress} aria-valuemin={0} aria-valuemax={100}><span className="bar-fill" style={{ width: `${d.progress}%` }} /></div>
+      </div>
+      {d.insights.length > 0 && <ul className="tips">{d.insights.map((t) => <li key={t.text}><Lightbulb size={16} aria-hidden="true" /><span>{t.text} {t.href && <a href={t.href}>{t.label} →</a>}</span></li>)}</ul>}
+    </section>
+  );
+}
+
 export default function Home() {
   const yt = useLoad('/api/analytics/youtube?days=28'), tt = useLoad('/api/analytics/tiktok?days=28'), shorts = useLoad('/api/shorts');
   const h = new Date().getHours(), sum = (l, k) => l.reduce((n, x) => n + (x[k] || 0), 0);
@@ -33,6 +60,7 @@ export default function Home() {
   return (
     <>
       <div className="home-hero"><h2>{h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'} 👋</h2><p>What are we making today?</p></div>
+      <Recap />
       <Control />
       <div className="actions-grid stagger">
         {ACTIONS.map(([id, l, d, Icon]) => <a key={id} href={`#/${id}`} className="action-card"><span className="action-icon"><Icon size={20} aria-hidden="true" /></span><span><strong>{l}</strong><span className="muted">{d}</span></span></a>)}

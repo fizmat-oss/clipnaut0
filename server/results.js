@@ -106,6 +106,61 @@ export function report(posts, account) {
   };
 }
 
+// ---------- the last day, the streak and tips (Home and the morning message) ----------
+const DAY = 24 * HOUR;
+const short = (n) => Intl.NumberFormat('en', { notation: 'compact' }).format(n || 0);
+// A video's views at a moment: its last reading before then (0 before its first one).
+const viewsAt = (history, t) => history.filter(([h]) => h <= t).at(-1)?.[1] || 0;
+
+// Views won in the last day and in the day before it. A platform can show fewer views later (hidden ones): never below 0.
+export function gained(rows, now = Date.now()) {
+  const won = (r, from, to) => Math.max(0, viewsAt(r.history, to) - viewsAt(r.history, from));
+  const list = rows.map((r) => ({ r, day: won(r, now - DAY, now), before: won(r, now - 2 * DAY, now - DAY) }));
+  const best = list.reduce((b, x) => (x.day > (b?.day || 0) ? x : b), null);
+  return { day: list.reduce((s, x) => s + x.day, 0), before: list.reduce((s, x) => s + x.before, 0), best: best && { title: best.r.title, views: best.day, url: best.r.url, platform: best.r.platform } };
+}
+
+// Days in a row with a post (today counts once something went out), and the next views goal.
+const GOALS = [100, 500, 1e3, 5e3, 1e4, 5e4, 1e5, 5e5, 1e6, 5e6, 1e7, 1e8];
+export function journey(posts, views, now = Date.now()) {
+  const posted = posts.filter((p) => p.status === 'posted' && p.postedAt), days = new Set(posted.map((p) => new Date(p.postedAt).toDateString()));
+  const d = new Date(now);
+  if (!days.has(d.toDateString())) d.setDate(d.getDate() - 1); // today's post may still come
+  let streak = 0;
+  while (days.has(d.toDateString())) { streak++; d.setDate(d.getDate() - 1); }
+  const goal = GOALS.find((g) => g > views) || views;
+  return { streak, posts: posted.length, views, goal, progress: goal ? Math.floor((100 * views) / goal) : 0 };
+}
+
+// Plain sentences about what works best, from groups of at least two videos. Only clear differences are told.
+export function insights(r) {
+  const out = [], avg = r.total.videos ? r.total.views / r.total.videos : 0;
+  const top = (groups) => groups.filter((g) => g.count >= 2).sort((a, b) => b.views - a.views);
+  const times = (a, b) => `${(a / b).toFixed(a / b < 10 ? 1 : 0)}×`;
+  const [hi, ...kinds] = top(r.kinds), lo = kinds.at(-1);
+  if (lo && hi.views >= 1.5 * lo.views && hi.views >= 10) out.push({ text: `${hi.name}s get ${lo.views ? times(hi.views, lo.views) : 'far'} more views than ${lo.name.toLowerCase()}s: ${short(hi.views)} vs ${short(lo.views)} on average.` });
+  const accounts = top(r.accounts);
+  if (!r.account && accounts.length > 1 && accounts[0].views >= 1.5 * accounts.at(-1).views && accounts[0].views >= 10) out.push({ text: `${accounts[0].name} does best: ${short(accounts[0].views)} views per video (${accounts.at(-1).name}: ${short(accounts.at(-1).views)}).` });
+  const [hour] = top(r.hours);
+  if (hour && r.hours.length > 1 && hour.views >= 1.3 * avg && avg > 0) out.push({ text: `Posts around ${hour.name} do best: ${times(hour.views, avg)} your average.`, href: '#/autopost', label: 'Times' });
+  const [length] = top(r.lengths);
+  if (length && r.lengths.length > 1 && length.views >= 1.3 * avg && avg > 0) out.push({ text: `Videos ${/^(Under|Over)/.test(length.name) ? length.name.toLowerCase() : `of ${length.name}`} do best: ${times(length.views, avg)} your average.` });
+  const best = r.best[0];
+  if (best?.views > 0) out.push({ text: `Your best video so far: "${best.title}" with ${short(best.views)} views.`, href: `#/studio?topic=${encodeURIComponent(best.title)}`, label: 'Make one like it' });
+  return out;
+}
+
+// The last day for Home: views won, what went out, what was made, the streak and tips.
+export function recap(posts, jobs, now = Date.now()) {
+  const r = report(posts), g = gained(r.rows, now), j = journey(posts, r.total.views, now), since = now - DAY;
+  return {
+    last: r.last, views: g.day, before: g.before, best: g.best,
+    posted: posts.filter((p) => p.status === 'posted' && p.postedAt > since).sort((a, b) => b.postedAt - a.postedAt).map((p) => ({ id: p.id, title: p.title || p.name, at: p.postedAt })),
+    made: jobs.filter((x) => x.status === 'done' && x.createdAt > since).length,
+    streak: j.streak, posts: j.posts, total: j.views, goal: j.goal, progress: j.progress, insights: insights(r),
+  };
+}
+
 // Titles that did best for one automation: the AI learns from them.
 export function winners(posts, autoId) {
   const rows = report(posts.filter((p) => p.autoId === autoId)).rows.filter((r) => r.views > 0), mid = avg(rows);

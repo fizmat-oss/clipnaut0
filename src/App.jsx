@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { Component, useEffect, useState } from 'react';
 import { api } from './api.js';
-import { MessageSquarePlus, Search, TrendingUp, Eye, Type, PenLine, ImagePlus, Mic, Upload as UploadIcon, Settings as SettingsIcon, ChevronDown, Scissors, ChartLine, Telescope, RectangleHorizontal, ChartColumn, House, SquareSplitVertical, CalendarClock, Clapperboard, Music as MusicIcon, CalendarDays, Trophy, HardDrive, Menu, X } from 'lucide-react';
+import { MessageSquarePlus, Search, TrendingUp, Eye, Type, PenLine, ImagePlus, Mic, Upload as UploadIcon, Settings as SettingsIcon, ChevronDown, Scissors, ChartLine, Telescope, RectangleHorizontal, ChartColumn, House, SquareSplitVertical, CalendarClock, Clapperboard, Music as MusicIcon, CalendarDays, Trophy, HardDrive, Menu, X, Radar } from 'lucide-react';
 import Keywords from './pages/Keywords.jsx';
 import Coach from './pages/Coach.jsx';
 import Titles from './pages/Titles.jsx';
@@ -24,6 +24,7 @@ import Music from './pages/Music.jsx';
 import Calendar from './pages/Calendar.jsx';
 import Results from './pages/Results.jsx';
 import Storage from './pages/Storage.jsx';
+import Trends from './pages/Trends.jsx';
 import Palette from './Palette.jsx';
 
 // [id, label, component, icon, group]; pages with their own hero heading set hideTitle.
@@ -35,6 +36,7 @@ const PAGES = [
   ['keywords', 'Keyword research', Keywords, Search, 'main'],
   ['outliers', 'Outliers', Outliers, TrendingUp, 'main'],
   ['channel', 'Channel analyzer', Channel, Eye, 'main'],
+  ['trends', 'Trend radar', Trends, Radar, 'main'],
   ['studio', 'AI video studio', Studio, Clapperboard, 'main'],
   ['shorts', 'Shorts maker', Shorts, Scissors, 'main'],
   ['banners', 'Banners', Banners, RectangleHorizontal, 'main'],
@@ -55,6 +57,13 @@ const PAGES = [
 
 // The bottom menu on phones.
 const TABS = [['home', 'Home', House], ['studio', 'Create', Clapperboard], ['autopost', 'Auto post', CalendarClock], ['results', 'Results', Trophy]];
+
+// A page that crashes shows what went wrong instead of a blank screen; the menu keeps working.
+class Guard extends Component {
+  state = { error: null };
+  static getDerivedStateFromError(error) { return { error }; }
+  render() { return this.state.error ? <p className="error" role="alert">This page hit a problem: {this.state.error.message} <button type="button" className="secondary small" onClick={() => location.reload()}>Reload</button></p> : this.props.children; }
+}
 
 // Hash routes like #/titles?x=1 so links survive reloads without a router library.
 const readRoute = () => {
@@ -114,7 +123,7 @@ export default function App() {
       </nav>
       <main key={route.page} className="page">
         {hideTitle ? <h1 className="sr-only">{title}</h1> : <h1>{title}</h1>}
-        <Page key={route.page + route.params + (['home', 'optimize', 'analytics', 'research', 'channel'].includes(route.page) ? accounts.id : '')} params={route.params} />
+        <Guard><Page key={route.page + route.params + (['home', 'optimize', 'analytics', 'research', 'channel'].includes(route.page) ? accounts.id : '')} params={route.params} /></Guard>
       </main>
       <div className="tabbar" role="navigation" aria-label="Quick">
         {TABS.map(([id, label, Icon]) => <a key={id} href={`#/${id}`} aria-current={route.page === id && !menu ? 'page' : undefined}><Icon size={21} aria-hidden="true" />{label}</a>)}

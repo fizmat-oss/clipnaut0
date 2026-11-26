@@ -20,6 +20,7 @@ import * as results from './results.js';
 import * as control from './control.js';
 import * as remote from './remote.js';
 import * as autopost from './autopost.js';
+import * as radar from './radar.js';
 import { cached } from './cache.js';
 import fs from 'node:fs';
 import { pipeline } from 'node:stream';
@@ -208,6 +209,7 @@ const routes = {
   'GET /api/storage': () => control.storage(),
   'POST /api/storage/clean-posted': () => control.cleanPosted(),
   'GET /api/results': (req, url) => results.report(autopost.posts(), text(url.searchParams.get('account'), 200)),
+  'GET /api/recap': () => results.recap(autopost.posts(), shorts.list()),
   'POST /api/results/refresh': async (req) => { const { account } = await readJson(req); await results.refresh(autopost.posts()); return results.report(autopost.posts(), text(account, 200)); },
   'POST /api/results/advice': async (req) => {
     const r = results.report(autopost.posts(), text((await readJson(req)).account, 200));
@@ -223,6 +225,8 @@ const routes = {
   'GET /api/posts/thumb': (req, url, res) => { const t = autopost.thumb(url.searchParams.get('id')); sendVideo(req, res, t.file, t.type); },
   'POST /api/automations': async (req) => autopost.saveAutomation(await readJson(req)),
   'POST /api/automations/run': async (req) => autopost.runNow((await readJson(req)).id),
+  'POST /api/automations/idea': async (req) => autopost.addIdea(await readJson(req)),
+  'GET /api/radar': (req, url) => radar.ideas(text(url.searchParams.get('niche'), 100)),
   'DELETE /api/automations': (req, url) => { autopost.removeAutomation(url.searchParams.get('id')); return { ok: true }; },
 
   // Second videos for split-screen clips
