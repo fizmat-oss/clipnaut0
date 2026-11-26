@@ -16,7 +16,12 @@ process.on('unhandledRejection', (e) => console.error('Clipnaut:', e?.stack || e
 const server = http.createServer();
 const ui = await createServer({ root: ROOT, server: { middlewareMode: true, hmr: { server } } });
 const { apiMiddleware } = await import('./api.js');
-server.on('request', (req, res) => apiMiddleware(req, res, () => ui.middlewares(req, res)));
+// Only this PC's own names: a website that points its domain at 127.0.0.1 (DNS rebinding) gets nothing.
+const HOSTS = new Set(['localhost', '127.0.0.1', '[::1]'].map((h) => `${h}:${PORT}`));
+server.on('request', (req, res) => {
+  if (!HOSTS.has(String(req.headers.host).toLowerCase())) return res.writeHead(403, { 'Content-Type': 'text/plain' }).end(`Open Clipnaut at http://localhost:${PORT}/`);
+  return apiMiddleware(req, res, () => ui.middlewares(req, res));
+});
 server.on('error', (e) => {
   console.error(e.code === 'EADDRINUSE' ? `Port ${PORT} is busy: Clipnaut is probably running already. Open http://localhost:${PORT}/` : e.message);
   process.exit(1);
