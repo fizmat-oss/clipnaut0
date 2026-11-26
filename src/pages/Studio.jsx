@@ -43,7 +43,8 @@ export function useStudio() {
 }
 
 export default function Studio({ params }) {
-  const [topic, setTopic] = useState(params.get('topic') || '');
+  const like = params.get('like'); // "Ideas like it" on Home: new ideas next to the best video so far
+  const [topic, setTopic] = useState(params.get('topic') || like || '');
   const [own, setOwn] = useState(false);
   const [script, setScript] = useState('');
   const [made, setMade] = useState(DEFAULT_MADE);
@@ -53,7 +54,8 @@ export default function Studio({ params }) {
   const [jobs, setJobs] = useState(null);
   const s = useStudio(), act = useAction(), think = useAction();
   const load = () => api('/api/shorts').then((l) => setJobs(l.filter((j) => j.made)));
-  useEffect(() => { act.run(load); }, []);
+  const getIdeas = (t) => think.run(async () => setIdeas((await api('/api/studio/ideas', { body: { niche: t } })).ideas));
+  useEffect(() => { act.run(load); if (like) getIdeas(like); }, []);
   const active = jobs?.some((j) => ACTIVE.includes(j.status));
   useEffect(() => {
     if (!active) return undefined;
@@ -80,7 +82,7 @@ export default function Studio({ params }) {
         <div className="form">
           <label>Topic<input value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={300} placeholder="Why it rains diamonds on Neptune" required={!own} /></label>
           <div className="filters">
-            <button type="button" className="secondary small" disabled={think.loading || !topic.trim()} onClick={() => think.run(async () => setIdeas((await api('/api/studio/ideas', { body: { niche: topic } })).ideas))}><Lightbulb size={15} aria-hidden="true" /> {think.loading ? 'Thinking…' : 'Ideas about this'}</button>
+            <button type="button" className="secondary small" disabled={think.loading || !topic.trim()} onClick={() => getIdeas(topic)}><Lightbulb size={15} aria-hidden="true" /> {think.loading ? 'Thinking…' : 'Ideas about this'}</button>
             <button type="button" className={`chip-btn ${own ? 'on' : ''}`} aria-pressed={own} onClick={() => setOwn(!own)}>Use my own script</button>
           </div>
           <ErrorText error={think.error} />

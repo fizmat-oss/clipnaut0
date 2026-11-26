@@ -34,8 +34,8 @@
 ## 📸 Screenshots
 
 <table>
-<tr><td><img src="docs/screenshots/home.png" alt="Home: the control room shows what is running, what posts next and what needs you"></td><td><img src="docs/screenshots/studio.png" alt="AI video studio: a topic, voice, pictures, tone and subtitle style"></td></tr>
-<tr><td align="center"><b>Control room:</b> what runs, what posts next, what needs you</td><td align="center"><b>AI video studio:</b> a topic in, a finished video out</td></tr>
+<tr><td><img src="docs/screenshots/home.png" alt="Home: views won in the last 24 hours, the posting streak, tips, and the control room"></td><td><img src="docs/screenshots/studio.png" alt="AI video studio: a topic, voice, pictures, tone and subtitle style"></td></tr>
+<tr><td align="center"><b>Home:</b> the last 24 hours, tips, and what runs next</td><td align="center"><b>AI video studio:</b> a topic in, a finished video out</td></tr>
 <tr><td><img src="docs/screenshots/automation.png" alt="An automation that makes and posts original AI videos every day"></td><td><img src="docs/screenshots/results.png" alt="Results per channel with a views chart"></td></tr>
 <tr><td align="center"><b>Automations:</b> set once, it posts every day</td><td align="center"><b>Results:</b> every channel, every video</td></tr>
 <tr><td><img src="docs/screenshots/calendar.png" alt="Calendar of planned and posted videos"></td><td><img src="docs/screenshots/studio-videos.png" alt="A finished AI video with subtitles"></td></tr>
@@ -163,7 +163,7 @@ From then on the bot sends you: the phone link (and the new one when it changes)
 ## 📖 How to use every feature
 
 ### 🏠 Home: the last 24 hours and the control room
-On top, once something is posted: the views you won in the last 24 hours (and how that compares with the day before), the video that won most, how many days in a row you posted, your next views goal, and tips from your own numbers, for example *"AI videos get 30× more views than clips"* or *"Posts around 18:00 do best"*. Press **Make one like it** next to your best video to start a new one about it.
+On top, once something is posted: the views you won in the last 24 hours (and how that compares with the day before), the video that won most, how many days in a row you posted, your next views goal, and tips from your own numbers, for example *"AI videos get 30× more views than clips"* or *"Posts around 18:00 do best"*. Press **Ideas like it** next to your best video: the AI video studio opens with new ideas about the same thing.
 
 Below it, the control room: a traffic light for everything (VoiceStudio, AI, YouTube, each TikTok Chrome, disk space, FFmpeg and yt-dlp), what posts next, what each automation is doing, and a list of anything that needs you, with a link to fix it. When something breaks while Clipnaut is open, Windows shows an alert (and Telegram, if connected).
 
@@ -173,6 +173,8 @@ Below it, the control room: a traffic light for everything (VoiceStudio, AI, You
 3. Press **Make the video** to open it in the AI video studio, or **Add to automation** to make it the next video of an automation that makes AI videos.
 
 The ideas are made once a day. Automations that make AI videos take today's ideas first by themselves, and their own ideas when nothing about the niche is trending.
+
+<p align="center"><img src="docs/screenshots/trends.png" alt="Trend radar: video ideas about space from what people read on Wikipedia today" width="90%"></p>
 
 ### 🎬 AI video studio
 1. Write a **topic** (for example *Why it rains diamonds on Neptune*). Stuck? Press **Ideas about this** and pick one, or **Make all** of them.

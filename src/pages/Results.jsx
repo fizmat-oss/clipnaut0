@@ -101,12 +101,12 @@ export default function Results() {
             <Bars title="By hour posted" rows={d.hours} /><Bars title="By weekday" rows={d.weekdays} /><Bars title="By length" rows={d.lengths} /><Bars title="By kind" rows={d.kinds} /><Bars title="By automation" rows={d.automations} />
           </div>
           <p className="muted">Bars show average views per video. With few videos, differences can be chance.</p>
-          <div className="filters"><h2>Videos</h2>{[['at', 'Newest'], ['views', 'Most views'], ['likes', 'Most likes']].map(([k, l]) => <button key={k} className={`chip-btn ${sort === k ? 'on' : ''}`} aria-pressed={sort === k} onClick={() => setSort(k)}>{l}</button>)}</div>
+          <div className="filters"><h2>Videos</h2>{[['at', 'Newest'], ['views', 'Most views'], ['day', 'Hot now'], ['likes', 'Most likes']].map(([k, l]) => <button key={k} className={`chip-btn ${sort === k ? 'on' : ''}`} aria-pressed={sort === k} onClick={() => setSort(k)}>{l}</button>)}</div>
           {rows.map((r) => (
             <section key={r.id + r.account} className="panel result-row">
               <div><a href={r.url} target="_blank" rel="noreferrer">{r.title}</a><p className="muted">{r.platform} {r.account} · {day(r.at)} · {r.kind} · {r.seconds} s</p>{r.warning && <p className="error">{r.warning}</p>}</div>
               <Line history={r.history} />
-              <div className="result-nums"><strong>{fmt(r.views)}</strong> <span className="muted">views · {fmt(r.likes)} likes · {fmt(r.comments)} comments</span></div>
+              <div className="result-nums"><strong>{fmt(r.views)}</strong> <span className="muted">views · {fmt(r.likes)} likes · {fmt(r.comments)} comments</span>{r.day > 0 && <> <span className="pill good">+{fmt(r.day)} in 24 h</span></>}</div>
             </section>
           ))}
         </>

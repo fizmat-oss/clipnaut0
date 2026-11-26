@@ -13,15 +13,16 @@ test.after(() => fs.rmSync(root, { recursive: true, force: true }));
 
 const H = 3600000, NOW = new Date(2026, 10, 26, 22, 0).getTime();
 
-test('views won in the last day and the day before, never below zero', () => {
+test('views won in the last day and the day before, never below zero, never counting unmeasured views', () => {
   const rows = [
-    { title: 'A', history: [[NOW - 30 * H, 10], [NOW - 20 * H, 50], [NOW - H, 80]] }, // 70 today, 10 the day before
-    { title: 'B', history: [[NOW - 2 * H, 5]] }, // new today: all 5 count
-    { title: 'C', history: [[NOW - 30 * H, 100], [NOW - H, 90]] }, // the platform hid some: 0, not -10
+    { title: 'A', at: NOW - 50 * H, history: [[NOW - 47 * H, 4], [NOW - 30 * H, 10], [NOW - 20 * H, 50], [NOW - H, 80]] }, // 70 today, 6 the day before
+    { title: 'B', at: NOW - 3 * H, history: [[NOW - 2 * H, 5]] }, // posted today: all 5 are new
+    { title: 'C', at: NOW - 50 * H, history: [[NOW - 30 * H, 100], [NOW - H, 90]] }, // the platform hid some: 0, not -10
+    { title: 'D', at: NOW - 72 * H, history: [[NOW - 10 * H, 500], [NOW - H, 520]] }, // read first today: only the 20 since then
   ];
   const g = gained(rows, NOW);
-  assert.equal(g.day, 75);
-  assert.equal(g.before, 110);
+  assert.equal(g.day, 95);
+  assert.equal(g.before, 6);
   assert.equal(g.best.title, 'A');
   assert.equal(gained([], NOW).best, null);
 });
@@ -53,7 +54,7 @@ test('tips only tell clear differences between groups of two or more videos', ()
     'Posts around 18:00 do best: 2.5× your average.',
     'Your best video so far: "Sign flip" with 635 views.',
   ]);
-  assert.equal(insights(r).at(-1).href, '#/studio?topic=Sign%20flip');
+  assert.equal(insights(r).at(-1).href, '#/studio?like=Sign%20flip');
   const flat = { ...r, kinds: [{ name: 'Clip', count: 6, views: 200 }], accounts: [], hours: [{ name: '18:00', count: 6, views: 200 }], lengths: [], best: [] };
   assert.deepEqual(insights(flat), []);
 });

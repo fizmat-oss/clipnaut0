@@ -92,6 +92,7 @@ export function report(posts, account) {
     const at = p.results?.[account]?.at || p.postedAt || r.at;
     return [{ id, account: r.name || channel.get(account) || account.replace(/^ext:/, ''), title: p.title, at, seconds: Math.round(p.seconds || 0), automation: p.automation || 'By hand', kind: p.ai ? 'AI video' : 'Clip', platform: r.platform, url: r.url, views: r.views, likes: r.likes, comments: r.comments, warning: r.warning, history: r.history }];
   }).sort((a, b) => b.at - a.at);
+  for (const r of all) r.day = Math.max(0, viewsAt(r, Date.now()) - viewsAt(r, Date.now() - DAY)); // views won in the last 24 hours
   const channels = group(all, (r) => `${r.platform} ${r.account}`).sort((a, b) => b.count - a.count);
   const rows = account ? all.filter((r) => `${r.platform} ${r.account}` === account) : all, sum = (k) => rows.reduce((s, r) => s + (r[k] || 0), 0);
   return {
@@ -109,12 +110,13 @@ export function report(posts, account) {
 // ---------- the last day, the streak and tips (Home and the morning message) ----------
 const DAY = 24 * HOUR;
 const short = (n) => Intl.NumberFormat('en', { notation: 'compact' }).format(n || 0);
-// A video's views at a moment: its last reading before then (0 before its first one).
-const viewsAt = (history, t) => history.filter(([h]) => h <= t).at(-1)?.[1] || 0;
+// A video's views at a moment: 0 before it was posted, else its last reading before then. Before its first reading
+// the first reading is the best guess: views it won before Clipnaut read it are never counted as new.
+const viewsAt = (r, t) => (t < (r.at || 0) ? 0 : (r.history.filter(([h]) => h <= t).at(-1) || r.history[0])?.[1] || 0);
 
 // Views won in the last day and in the day before it. A platform can show fewer views later (hidden ones): never below 0.
 export function gained(rows, now = Date.now()) {
-  const won = (r, from, to) => Math.max(0, viewsAt(r.history, to) - viewsAt(r.history, from));
+  const won = (r, from, to) => Math.max(0, viewsAt(r, to) - viewsAt(r, from));
   const list = rows.map((r) => ({ r, day: won(r, now - DAY, now), before: won(r, now - 2 * DAY, now - DAY) }));
   const best = list.reduce((b, x) => (x.day > (b?.day || 0) ? x : b), null);
   return { day: list.reduce((s, x) => s + x.day, 0), before: list.reduce((s, x) => s + x.before, 0), best: best && { title: best.r.title, views: best.day, url: best.r.url, platform: best.r.platform } };
@@ -146,7 +148,7 @@ export function insights(r) {
   const [length] = top(r.lengths);
   if (length && r.lengths.length > 1 && length.views >= 1.3 * avg && avg > 0) out.push({ text: `Videos ${/^(Under|Over)/.test(length.name) ? length.name.toLowerCase() : `of ${length.name}`} do best: ${times(length.views, avg)} your average.` });
   const best = r.best[0];
-  if (best?.views > 0) out.push({ text: `Your best video so far: "${best.title}" with ${short(best.views)} views.`, href: `#/studio?topic=${encodeURIComponent(best.title)}`, label: 'Make one like it' });
+  if (best?.views > 0) out.push({ text: `Your best video so far: "${best.title}" with ${short(best.views)} views.`, href: `#/studio?like=${encodeURIComponent(best.title)}`, label: 'Ideas like it' });
   return out;
 }
 
