@@ -63,7 +63,7 @@ Then close PowerShell and open it again, so it finds them.
 **2. Get Clipnaut:**
 
 ```powershell
-git clone https://github.com/fizmat-oss/clipnaut.git
+git clone https://github.com/fizmat-oss/clipnaut0.git clipnaut
 cd clipnaut
 ```
 
