@@ -1,0 +1,27 @@
+{
+  "name": "clipnaut",
+  "version": "1.0.0",
+  "description": "Your AI crew for viral Shorts and TikToks: original AI videos, viral clips, auto-posting, results.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "start": "vite --open",
+    "build": "vite build",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.12.0",
+    "lucide-react": "^1.77.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "4.3.4",
+    "vite": "5.4.11"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

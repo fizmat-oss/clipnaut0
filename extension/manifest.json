@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Clipnaut for TikTok",
+  "version": "1.2",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArLD2kHawqJ4zpuVRyEMDjQ8nPhZjQq61ARYELbNvOgcCYul2WI2Wqo9Sx3GL/67Q48sfOkqJFASDgdhQfbsWSYKxbK8us/JnjC6ZmvW6wrmr80ZExl1E2M6/d8G0DRWvaPEMVRbVUzYP41SHF0MHcbcx9PEesCWP+KmcmqATqL4adqXuE8Q6/TCuGPPzeu7FsHO3I9vA7KuSLVlukVgK/vXMeswe8ITfzt255D+UKeAOhkMe1bBzkQ90h1BobHtJyNQUnbCZRYusTXPO2ZE3Sv4nMtm75740TNEGU0Q/q95uc7XSNfLDgRhRhfpYkCvKR+jyEOv5bz7jPafrzUGcYQIDAQAB",
+  "description": "Puts a Clipnaut video and caption on TikTok's upload page. You press Post, or turn on posting by itself.",
+  "permissions": ["storage", "alarms"],
+  "action": { "default_popup": "popup.html" },
+  "host_permissions": ["http://localhost:5173/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [{ "matches": ["https://www.tiktok.com/*"], "js": ["tiktok.js"], "run_at": "document_start" }]
+}

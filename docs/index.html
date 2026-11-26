@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clipnaut: your AI crew for viral Shorts and TikToks</title>
+  <meta name="description" content="Free and open source: make original AI videos from a topic, cut long videos into viral clips, and let them post themselves to YouTube and TikTok.">
+  <meta property="og:title" content="Clipnaut: your AI crew for viral Shorts and TikToks">
+  <meta property="og:description" content="Original AI videos from a topic, viral clips, automatic posting, results. Free, open source, runs on your PC.">
+  <meta property="og:image" content="banner.png">
+  <meta name="theme-color" content="#0b0a12">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <style>
+    :root { --bg: #0b0a12; --panel: #16141f; --line: #2a2639; --text: #f4f2fa; --muted: #a19bb4; --brand: linear-gradient(135deg, #7c3aed, #c026d3); }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--text); font: 17px/1.6 system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: radial-gradient(1100px 600px at 100% -10%, rgba(124, 58, 237, .22), transparent 60%), radial-gradient(900px 600px at -10% 40%, rgba(219, 39, 119, .10), transparent 60%), var(--bg); }
+    a { color: #c4b5fd; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; }
+    .brand { display: flex; gap: 10px; align-items: center; font-weight: 800; font-size: 21px; color: var(--text); text-decoration: none; }
+    .brand img { width: 36px; height: 36px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 14px; font-weight: 700; text-decoration: none; color: #fff; background: var(--brand); box-shadow: 0 10px 30px rgba(192, 38, 211, .3); }
+    .btn.ghost { background: rgba(255, 255, 255, .06); box-shadow: none; border: 1px solid var(--line); }
+    .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; padding: 50px 0 70px; }
+    h1 { font-size: clamp(40px, 6vw, 68px); line-height: 1.02; letter-spacing: -.03em; margin: 0 0 18px; }
+    h1 span { background: linear-gradient(90deg, #c4b5fd, #f0abfc, #fdba74); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .lead { font-size: 20px; color: #d4cfe4; margin: 0 0 28px; }
+    .ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+    .hero img { width: 100%; border-radius: 22px; box-shadow: 0 30px 90px rgba(0, 0, 0, .55), 0 0 0 1px var(--line); }
+    .small { color: var(--muted); font-size: 14px; margin-top: 14px; }
+    h2 { font-size: 34px; letter-spacing: -.02em; margin: 0 0 22px; text-align: center; }
+    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; padding-bottom: 70px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
+    .card b { display: block; font-size: 18px; margin: 8px 0 4px; } .card p { margin: 0; color: var(--muted); font-size: 15px; }
+    .emoji { font-size: 28px; }
+    .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding-bottom: 30px; }
+    .shots img, .phone img { width: 100%; border-radius: 16px; border: 1px solid var(--line); display: block; }
+    .phone { padding: 10px 0 70px; }
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; padding-bottom: 40px; counter-reset: s; }
+    .steps .card::before { counter-increment: s; content: counter(s); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--brand); font-weight: 800; }
+    code { background: #0f0d18; padding: 2px 7px; border-radius: 7px; font-size: 14px; }
+    footer { text-align: center; color: var(--muted); padding: 40px 0 60px; border-top: 1px solid var(--line); }
+    @media (max-width: 820px) { .hero, .shots { grid-template-columns: 1fr; } .hero { padding-top: 20px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="#"><img src="logo.svg" alt="">Clipnaut</a>
+      <a class="btn ghost" href="https://github.com/fizmat-oss/clipnaut">⭐ GitHub</a>
+    </header>
+
+    <section class="hero">
+      <div>
+        <h1>Your <span>AI crew</span> for viral Shorts &amp; TikToks</h1>
+        <p class="lead">Write a topic and get a finished, original video. Cut long videos into viral clips. Let them post themselves to YouTube and TikTok, every day, while you sleep.</p>
+        <div class="ctas"><a class="btn" href="https://github.com/fizmat-oss/clipnaut#-quick-start">🚀 Get started free</a><a class="btn ghost" href="https://github.com/fizmat-oss/clipnaut#-how-to-use-every-feature">📖 Read the guide</a></div>
+        <p class="small">Free and open source · runs on your own PC · free AI services · Windows</p>
+      </div>
+      <img src="screenshots/home.png" alt="The Clipnaut control room">
+    </section>
+
+    <h2>Everything a creator needs</h2>
+    <section class="features">
+      <div class="card"><span class="emoji">🎬</span><b>AI videos from a topic</b><p>Facts from Wikipedia, a script, a natural narrator, a picture for every scene, subtitles and music.</p></div>
+      <div class="card"><span class="emoji">✂️</span><b>Viral clips</b><p>It listens to long videos, finds the strongest moments and cuts vertical clips with word-by-word subtitles.</p></div>
+      <div class="card"><span class="emoji">🤖</span><b>Posts by itself</b><p>Automations make and post new videos at your times. AI writes every title, tag, caption and thumbnail.</p></div>
+      <div class="card"><span class="emoji">🛡️</span><b>Quality guard</b><p>Copies, silent or black videos, blocked words and unchecked facts wait for you instead of posting.</p></div>
+      <div class="card"><span class="emoji">📊</span><b>Results that teach</b><p>Views, likes and comments per channel, with charts, and AI advice from your best videos.</p></div>
+      <div class="card"><span class="emoji">📱</span><b>Phone app</b><p>A private locked link, on your home screen, and a Telegram bot that tells you what happened.</p></div>
+      <div class="card"><span class="emoji">🎨</span><b>Your style</b><p>Subtitle styles, split screens, banners, original music, zooms and pause cutting, saved as looks.</p></div>
+      <div class="card"><span class="emoji">🔎</span><b>Growth tools</b><p>Outliers, keyword research, channel analyzer, optimizer, title scorer, AI writer and thumbnails.</p></div>
+    </section>
+
+    <h2>See it</h2>
+    <section class="shots">
+      <img src="screenshots/studio.png" alt="AI video studio">
+      <img src="screenshots/automation.png" alt="An automation">
+      <img src="screenshots/results.png" alt="Results with a chart">
+      <img src="screenshots/calendar.png" alt="Calendar">
+    </section>
+    <section class="phone"><img src="screenshots/phone.png" alt="Clipnaut on a phone"></section>
+
+    <h2>Start in 5 minutes</h2>
+    <section class="steps">
+      <div class="card"><b>Install the tools</b><p>Node.js, Git, FFmpeg and yt-dlp, one <code>winget install</code> each. <a href="https://github.com/fizmat-oss/clipnaut#-quick-start">Commands →</a></p></div>
+      <div class="card"><b>Get Clipnaut</b><p><code>git clone https://github.com/fizmat-oss/clipnaut.git</code></p></div>
+      <div class="card"><b>Start it</b><p>Double-click <code>start.cmd</code>. Your browser opens Clipnaut.</p></div>
+      <div class="card"><b>Add a free AI key</b><p>Settings → AI → paste a free key from build.nvidia.com. <a href="https://github.com/fizmat-oss/clipnaut#-connect-your-services">All services →</a></p></div>
+    </section>
+
+    <footer><img src="logo.svg" width="44" alt=""><br>Made with ❤️ by <a href="https://github.com/fizmat-oss">fizmat-oss</a>. Screenshots use demo data.</footer>
+  </div>
+</body>
+</html>
