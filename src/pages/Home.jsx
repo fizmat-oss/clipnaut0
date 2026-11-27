@@ -51,6 +51,19 @@ function Recap() {
   );
 }
 
+// The top ideas of the Trend radar (made once a day); nothing while they load, or without a niche.
+function Hot() {
+  const [d, setD] = useState(null);
+  useEffect(() => { api(`/api/radar?niche=${encodeURIComponent(localStorage.getItem('radarNiche') || '')}`).then(setD, () => {}); }, []);
+  if (!d?.ideas.length) return null;
+  return (
+    <section className="home-block">
+      <div className="job-head"><h2>Hot today for {d.niche}</h2><a href={`#/trends?niche=${encodeURIComponent(d.niche)}`}>All ideas →</a></div>
+      <div className="idea-list">{d.ideas.slice(0, 3).map((i) => <a key={i.topic} className="button chip-btn" href={`#/studio?topic=${encodeURIComponent(i.topic)}`}><Radar size={15} aria-hidden="true" /> {i.topic}</a>)}</div>
+    </section>
+  );
+}
+
 export default function Home() {
   const yt = useLoad('/api/analytics/youtube?days=28'), tt = useLoad('/api/analytics/tiktok?days=28'), shorts = useLoad('/api/shorts');
   const h = new Date().getHours(), sum = (l, k) => l.reduce((n, x) => n + (x[k] || 0), 0);
@@ -62,6 +75,7 @@ export default function Home() {
       <div className="home-hero"><h2>{h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'} 👋</h2><p>What are we making today?</p></div>
       <Recap />
       <Control />
+      <Hot />
       <div className="actions-grid stagger">
         {ACTIONS.map(([id, l, d, Icon]) => <a key={id} href={`#/${id}`} className="action-card"><span className="action-icon"><Icon size={20} aria-hidden="true" /></span><span><strong>{l}</strong><span className="muted">{d}</span></span></a>)}
       </div>

@@ -474,7 +474,7 @@ function runAutomations() {
 }
 
 // ---------- clock ----------
-// globalThis: Vite reloads this file inside the same process, and two clocks would post twice.
+// globalThis: one clock per process even if this file is ever loaded twice (older versions ran inside Vite, which did), since two clocks would post twice.
 const G = (globalThis.growthlabAutopost ??= { active: new Set() });
 G.making ??= new Set();
 G.seen ??= {}; // when each TikTok account's Chrome last asked for work

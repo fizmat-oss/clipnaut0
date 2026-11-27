@@ -58,8 +58,9 @@ export async function status() {
 }
 
 // FFmpeg and yt-dlp, checked once: a program installed later is only found after Clipnaut restarts anyway.
-const checkTools = () => (G.tools ??= Promise.all([['ffmpeg', '-version'], ['yt-dlp', '--version']].map(([c, a]) => run(c, [a]).then(() => true, () => false)))
-  .then(([ffmpeg, ytdlp]) => (G.found = { ffmpeg, ytdlp })));
+// One that does not answer within 15 s counts as there, so the control room never hangs on it.
+const has = (cmd, arg) => Promise.race([run(cmd, [arg]).then(() => true, () => false), new Promise((ok) => setTimeout(ok, 15000, true).unref())]);
+const checkTools = () => (G.tools ??= Promise.all([has('ffmpeg', '-version'), has('yt-dlp', '--version')]).then(([ffmpeg, ytdlp]) => (G.found = { ffmpeg, ytdlp })));
 
 // ---------- Windows alerts ----------
 const TOAST = `[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null

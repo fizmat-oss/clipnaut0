@@ -28,7 +28,8 @@ export function saveSettings(patch) {
   const next = { ...read(), ...patch };
   for (const k of Object.keys(next)) if (next[k] === '' || next[k] == null) delete next[k];
   fs.mkdirSync(path.dirname(FILE), { recursive: true });
-  fs.writeFileSync(FILE, JSON.stringify(next, null, 2), { mode: 0o600 });
+  fs.writeFileSync(`${FILE}.tmp`, JSON.stringify(next, null, 2), { mode: 0o600 });
+  fs.renameSync(`${FILE}.tmp`, FILE); // never half-written: a crash or power cut must not lose the keys
   return next;
 }
 

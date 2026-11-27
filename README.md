@@ -165,7 +165,7 @@ From then on the bot sends you: the phone link (and the new one when it changes)
 ### 🏠 Home: the last 24 hours and the control room
 On top, once something is posted: the views you won in the last 24 hours (and how that compares with the day before), the video that won most, how many days in a row you posted, your next views goal, and tips from your own numbers, for example *"AI videos get 30× more views than clips"* or *"Posts around 18:00 do best"*. Press **Ideas like it** next to your best video: the AI video studio opens with new ideas about the same thing.
 
-Below it, the control room: a traffic light for everything (VoiceStudio, AI, YouTube, each TikTok Chrome, disk space, FFmpeg and yt-dlp), what posts next, what each automation is doing, and a list of anything that needs you, with a link to fix it. When something breaks while Clipnaut is open, Windows shows an alert (and Telegram, if connected).
+Below it, the control room: a traffic light for everything (VoiceStudio, AI, YouTube, each TikTok Chrome, disk space, FFmpeg and yt-dlp), what posts next, what each automation is doing, and a list of anything that needs you, with a link to fix it. When something breaks while Clipnaut is open, Windows shows an alert (and Telegram, if connected). Under it, **Hot today** shows the top three ideas of the trend radar for your niche: press one to make it.
 
 ### 📡 Trend radar
 1. Open **Trend radar** and write your niche (for example *space facts*). The first time it uses the niche of your automation.

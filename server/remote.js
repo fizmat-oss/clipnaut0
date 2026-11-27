@@ -12,7 +12,7 @@ import { DATA } from './paths.js';
 
 const FILE = path.join(DATA, 'remote.json');
 const read = () => { try { return JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch { return {}; } };
-const save = (patch) => { const x = { ...read(), ...patch }; fs.writeFileSync(FILE, JSON.stringify(x), { mode: 0o600 }); return x; };
+const save = (patch) => { const x = { ...read(), ...patch }; fs.writeFileSync(`${FILE}.tmp`, JSON.stringify(x), { mode: 0o600 }); fs.renameSync(`${FILE}.tmp`, FILE); return x; }; // never half-written
 const fail = (message, status = 400) => Object.assign(new Error(message), { status });
 export const DOOR = 5174;
 const G = (globalThis.growthlabRemote ??= { door: null, tunnel: null, restarts: 0 });

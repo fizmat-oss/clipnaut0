@@ -226,7 +226,7 @@ const routes = {
   'POST /api/automations': async (req) => autopost.saveAutomation(await readJson(req)),
   'POST /api/automations/run': async (req) => autopost.runNow((await readJson(req)).id),
   'POST /api/automations/idea': async (req) => autopost.addIdea(await readJson(req)),
-  'GET /api/radar': (req, url) => radar.ideas(text(url.searchParams.get('niche'), 100)),
+  'GET /api/radar': (req, url) => radar.ideas(text(url.searchParams.get('niche'), 100) || autopost.automations().find((a) => a.niche?.length)?.niche[0] || ''), // no niche: the first automation's
   'DELETE /api/automations': (req, url) => { autopost.removeAutomation(url.searchParams.get('id')); return { ok: true }; },
 
   // Second videos for split-screen clips
